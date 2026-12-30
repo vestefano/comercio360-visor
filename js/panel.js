@@ -16,10 +16,13 @@ export function tripListHtml() {
   const items = trips.map((trip) => {
     const { data } = trip;
     const day = state.filter.day ? '' : `${prettyDate(data.fecha)} · `;
-    return `<button type="button" class="trip" data-trip="${trip.key}" aria-pressed="${trip === state.selected}">
+    const mark = data.fin
+      ? `<input type="checkbox" data-mark="${trip.key}" aria-label="Incluir en la hoja de ruta"${state.marked.has(trip.key) ? ' checked' : ''}>`
+      : '';
+    return `<div class="trip-row">${mark}<button type="button" class="trip" data-trip="${trip.key}" aria-pressed="${trip === state.selected}">
       <b>${escapeHtml(tripName(trip))}</b> · ${decimal(trip.km)} km<br>
       <small>${day}${clock(data.inicio)} a ${clock(trip.end)} · ${escapeHtml(data.vehiculo)} · ${escapeHtml(data.chofer)}</small>
-    </button>`;
+    </button></div>`;
   });
   if (trips.length > 1 && state.selected) {
     items.push('<button type="button" class="trip" data-trip=""><b>Ver todos juntos</b></button>');

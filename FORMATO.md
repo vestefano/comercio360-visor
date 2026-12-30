@@ -18,7 +18,7 @@ Contenido: [reglas generales](#reglas-generales) · [ruta](#archivo-de-ruta-supe
 - **Números**: van como números JSON, nunca entre comillas. `45210` y `45210.0` son lo mismo.
 - **Textos sin valor**: se escribe `""` o, si el campo es opcional, se omite. No uses `null` en un texto: la app podría mostrar la palabra "null". `null` solo se usa donde esta guía lo dice.
 - **Días** (`fecha`): texto `AAAA-MM-DD`, en la hora local de quien escribe el archivo.
-- **Momentos** (`inicio`, `fin`, `hora`, `enviado` y el primer valor de cada punto): número entero de **milisegundos** desde el 1 de enero de 1970 UTC, como `Date.now()` en JavaScript o `System.currentTimeMillis()` en Java. No llevan zona horaria. El visor los muestra con la zona del dispositivo donde se abre. Ejemplo: `1768485600000` es el 15/01/2026 a las 14:00 UTC, las 09:00 en La Habana (UTC−5).
+- **Momentos** (`inicio`, `fin`, `hora`, `enviado` y el primer valor de cada punto): número entero de **milisegundos** desde el 1 de enero de 1970 UTC, como `Date.now()` en JavaScript o `System.currentTimeMillis()` en Java. No llevan zona horaria. El visor los muestra siempre en la hora de Cuba, y la app en la del teléfono. Ejemplo: `1768485600000` es el 15/01/2026 a las 14:00 UTC, las 09:00 en La Habana (UTC−5).
 - **Coordenadas**: grados decimales WGS 84 (los del GPS), en `lat` y `lon` separados. En La Habana `lat` es positiva (cerca de 23) y `lon` negativa (cerca de −82).
 - **Distancias**: `km` en kilómetros. La precisión del GPS, en metros.
 
@@ -359,7 +359,8 @@ Es la ruta del ejemplo anterior ya hecha. La orden 1001 se entregó, la 1002 no,
 | `inicio` | entero (ms) | Sí | Cuándo empezó. **El visor reconoce el recorrido por este valor**: debe ser exacto al milisegundo y no cambiar si se envía otra vez |
 | `fin` | entero (ms) | No | Cuándo terminó. `0` (o ausente) si **sigue en curso** |
 | `chofer` | texto | No | Nombre del chofer |
-| `vehiculo` | texto | Sí | Modelo o chapa. Para filtrar no se distinguen mayúsculas |
+| `licencia` | texto | No | Número de licencia del chofer, para la hoja de ruta; `""` si no se sabe |
+| `vehiculo` | texto | Sí | Chapa o, si no tiene, qué es (`Triciclo`). Junta los recorridos y el combustible del mismo vehículo, sin distinguir mayúsculas |
 | `motivo` | texto | No | Para qué fue el viaje; `""` si no se dijo |
 | `odometro_inicio` | número o `null` | No | Lo que marcaba al empezar, en km; `null` si no tiene o no funciona |
 | `odometro_fin` | número o `null` | No | Lo mismo al terminar. Falta si el recorrido sigue en curso |
@@ -378,7 +379,7 @@ Es la ruta del ejemplo anterior ya hecha. La orden 1001 se entregó, la 1002 no,
 | `plataforma` | texto | No | Tienda de la orden; `""` si es libre |
 | `orden` | texto | Si es `orden` | Número de la orden; `""` si es libre |
 | `estado` | texto | Si es `orden` | `entregado`, `no entregado` o `""`. Las libres llevan `""`, salvo las de un viaje directo, que sí tienen estado |
-| `nota` | texto | No | Lo que escribió el chofer. En una parada libre es su título en el visor |
+| `nota` | texto | No | Lo que escribió el chofer. En una parada libre es el motivo, y su título en el visor |
 | `lat`, `lon` | número | No | Dónde estaba al marcarla. **Faltan si no había señal GPS**; el visor usa entonces el punto del recorrido más cercano en hora |
 | `precision` | entero | No | Precisión del GPS en **metros**. Falta junto con `lat` y `lon` |
 | `ruta`, `pedido` | texto | No | Ruta y pedido planificado a los que corresponde. Faltan si se marcó a mano |
@@ -417,7 +418,7 @@ La app escribe las lecturas **sin limpiar**. Pide una cada 4 segundos si el veh�
 | `id` | texto | Sí | Único para siempre. La app usa `<milisegundos>-<4 caracteres del teléfono>` |
 | `fecha` | texto | Sí | Día de la carga |
 | `hora` | entero (ms) | No | Cuándo se anotó, o `0` si se anotó otro día y no se sabe la hora |
-| `vehiculo` | texto | Sí | Modelo o chapa |
+| `vehiculo` | texto | Sí | Como en el recorrido |
 | `chofer` | texto | No | Quién cargó |
 | `litros` | número | Sí | Litros |
 | `odometro` | número o `null` | No | Lo que marcaba, en km |

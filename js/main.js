@@ -1,12 +1,15 @@
 // Entry point: connects the page with the map, the replay and the loaded trips.
 
+import { Addresses, decodeStreets } from './addresses.js';
 import { setUpDownload } from './download.js';
 import { prettyDate } from './format.js';
 import { toX, toY } from './geo.js';
 import { MapView } from './map.js';
 import { detailsHtml, optionsHtml, popupHtml, tripListHtml } from './panel.js';
 import { Replay } from './replay.js';
-import { addRefuel, addTrip, chosenTrips, knownDays, knownVehicles, state, visibleTrips } from './state.js';
+import { buildSheets } from './sheet.js';
+import { printSheets } from './sheet-view.js';
+import { addRefuel, addTrip, chosenTrips, finishedTrips, knownDays, knownVehicles, markedTrips, state, visibleTrips } from './state.js';
 import { setUpTheme } from './theme.js';
 import { readExport, UnsupportedVersionError } from './trips.js';
 
@@ -56,9 +59,18 @@ function fitAll() {
 function refresh() {
   if (state.selected && !visibleTrips().includes(state.selected)) state.selected = null;
   byId('trips').innerHTML = tripListHtml();
+  showSheetBar();
   if (state.trips.length || state.refuels.length) byId('info').innerHTML = detailsHtml();
   replay.load(chosenTrips());
   fitAll();
+}
+
+function showSheetBar() {
+  const marked = markedTrips().length;
+  byId('sheet-bar').hidden = !finishedTrips().length;
+  byId('mark-all').checked = marked > 0 && marked === finishedTrips().length;
+  byId('make-sheet').disabled = !marked;
+  byId('make-sheet').textContent = marked ? `Hoja de ruta (${marked})` : 'Hoja de ruta';
 }
 
 async function loadFiles(files) {
@@ -129,6 +141,27 @@ byId('trips').addEventListener('click', (e) => {
   refresh();
 });
 
+byId('trips').addEventListener('change', (e) => {
+  const key = Number(e.target.dataset.mark);
+  if (e.target.checked) state.marked.add(key);
+  else state.marked.delete(key);
+  showSheetBar();
+});
+
+byId('mark-all').addEventListener('change', (e) => {
+  state.marked = new Set(e.target.checked ? finishedTrips().map((trip) => trip.key) : []);
+  byId('trips').innerHTML = tripListHtml();
+  showSheetBar();
+});
+
+byId('make-sheet').addEventListener('click', async () => {
+  try {
+    printSheets(buildSheets(markedTrips(), state.trips, state.refuels, await addresses), byId('sheet'));
+  } catch {
+    byId('error').textContent = 'No se pudo preparar la hoja de ruta. Recarga la página.';
+  }
+});
+
 byId('info').addEventListener('click', (e) => {
   const row = e.target.closest('tr[data-stop]');
   if (row) map.goToStop(tripByKey(row.dataset.trip).stops[row.dataset.stop - 1]);
@@ -148,9 +181,15 @@ setUpTheme(byId('theme'), (palette) => map.setPalette(palette));
 setUpDownload(byId('app-download'), byId('app-version'));
 fitAll();
 
-fetch('data/streets.json')
-  .then((response) => (response.ok ? response.json() : Promise.reject(new Error(response.statusText))))
-  .then((streets) => map.setStreets(streets))
+const loadData = (name) =>
+  fetch(`data/${name}.json`).then((response) => (response.ok ? response.json() : Promise.reject(new Error(response.statusText))));
+
+const streets = loadData('streets').then(decodeStreets);
+const addresses = Promise.all([streets, loadData('districts')]).then((data) => new Addresses(...data));
+streets
+  .then((decoded) => map.setStreets(decoded))
   .catch(() => {
     byId('error').textContent = 'No se pudieron cargar las calles del mapa. Recarga la página.';
   });
+// if it fails, the message appears when a sheet is asked for
+addresses.catch(() => {});

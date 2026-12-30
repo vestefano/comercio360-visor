@@ -82,8 +82,58 @@ select {
   color: var(--text);
 }
 
+.trip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trip-row input,
+.sheet-bar input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.sheet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.sheet-bar[hidden] {
+  display: none;
+}
+
+.sheet-bar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sheet-bar button {
+  padding: 9px 14px;
+  font-weight: 600;
+  color: var(--brand);
+  background: none;
+  border: 1px solid var(--brand);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sheet-bar button:disabled {
+  color: var(--muted);
+  border-color: var(--border);
+  cursor: default;
+}
+
 .trip {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 10px;
   text-align: left;
   background: none;

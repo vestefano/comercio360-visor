@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sheet.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -30,6 +31,10 @@
       <label>Vehículo<select id="vehicle"></select></label>
     </div>
     <div id="trips"></div>
+    <div id="sheet-bar" class="sheet-bar" hidden>
+      <label><input type="checkbox" id="mark-all">Marcar todos</label>
+      <button id="make-sheet" type="button">Hoja de ruta</button>
+    </div>
     <div id="info">
       <p><small>Elige los archivos que te enviaron los choferes, o arrástralos aquí. Se leen en este dispositivo y no se envían a ningún sitio.</small></p>
     </div>
@@ -70,5 +75,7 @@
       <div id="marks" class="player__marks"></div>
     </section>
   </main>
+
+  <div id="sheet"></div>
 </body>
 </html>

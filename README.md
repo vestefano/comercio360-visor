@@ -11,6 +11,10 @@ Muestra en un mapa de La Habana los recorridos de reparto que graba la app Comer
 3. Toca un recorrido para ver solo ese, con sus kilómetros, odómetro y paradas.
 4. Usa los controles de abajo para reproducirlo. La barra espaciadora también lo inicia y lo pausa.
 
+5. Para crear la **hoja de ruta**, marca uno o varios recorridos terminados y toca el botón. En la ventana de imprimir, elige **Guardar como PDF**.
+
+Las fechas y horas son siempre las de Cuba, aunque tu computadora esté en otro país.
+
 Si cargas dos veces el mismo recorrido, queda la copia más completa. Al recargar la página se borra todo.
 
 | Marca | Significa |
@@ -20,6 +24,12 @@ Si cargas dos veces el mismo recorrido, queda la copia más completa. Al recarga
 | Rojo | Parada a más de 150 m de la ruta planificada |
 
 Sin marcar, cuenta como parada estar 5 minutos o más en el mismo sitio.
+
+## Hoja de ruta
+
+Sale una por cada vehículo, con las fechas en el título y en el nombre del archivo. Los avisos en amarillo señalan kilómetros del odómetro que no pertenecen a ningún recorrido de la hoja, o una lectura equivocada.
+
+Las direcciones se calculan en tu navegador con el mapa de la página. Son aproximadas: calle, entrecalles, municipio y provincia.
 
 ## App para los choferes
 
@@ -55,11 +65,13 @@ HTML, CSS y JavaScript sin dependencias.
 | `js/state.js` | Guarda lo cargado, los filtros y une los archivos repetidos |
 | `js/map.js` | Dibuja el mapa |
 | `js/panel.js` | Panel lateral |
+| `js/addresses.js` | Escribe la dirección de un punto a partir de las calles |
+| `js/sheet.js`, `js/sheet-view.js` | Contenido de la hoja de ruta; cómo se imprime (`css/sheet.css`) |
 | `js/download.js` | Botón de descarga de la app |
 | `js/replay.js` | Reproducción |
 | `js/geo.js`, `js/format.js`, `js/theme.js` | Distancias y coordenadas; fechas y números; colores |
 | `favicon.svg` | Logo: el de la app, con un botón de reproducir |
-| `data/streets.json` | Calles de La Habana, ya preparadas |
+| `data/streets.json`, `data/districts.json` | Calles y municipios de La Habana y sus alrededores, ya preparados |
 | `app/` | Última versión de la app y sus datos (`version.json`). Solo está en el repositorio público |
 
 [FORMATO.md](FORMATO.md) describe los archivos campo por campo. Con él puedes hacer tu propia app, planificador o visor compatible.

@@ -5,6 +5,8 @@ export const state = {
   refuels: [],
   /** Chosen trip; null shows every trip that matches the filter. */
   selected: null,
+  /** Trips ticked for the route sheet. */
+  marked: new Set(),
   filter: { day: '', vehicle: '' },
 };
 
@@ -15,6 +17,9 @@ const matches = (day, vehicle) =>
   (!state.filter.vehicle || sameVehicle(vehicle, state.filter.vehicle));
 
 export const visibleTrips = () => state.trips.filter((t) => matches(t.data.fecha, t.data.vehiculo));
+/** Those that can be in a route sheet: the ones that were finished. */
+export const finishedTrips = () => visibleTrips().filter((t) => t.data.fin);
+export const markedTrips = () => finishedTrips().filter((t) => state.marked.has(t.key));
 export const visibleRefuels = () => state.refuels.filter((r) => matches(r.fecha, r.vehiculo));
 export const chosenTrips = () => (state.selected ? [state.selected] : visibleTrips());
 

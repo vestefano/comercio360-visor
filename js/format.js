@@ -1,21 +1,27 @@
 // Text shown to the user: dates, numbers and safe HTML.
 
-const pad2 = (n) => String(n).padStart(2, '0');
+const HOUR = 3600000;
 
-/** Local day of a moment, as yyyy-mm-dd. */
-export function dayOf(time) {
-  const d = new Date(time);
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+/** Every time is shown as it was in Cuba, wherever this computer is. "sv" writes 2026-01-14 07:20. */
+const cuba = new Intl.DateTimeFormat('sv', {
+  timeZone: 'America/Havana',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+
+/** Day of a moment, as yyyy-mm-dd. */
+export const dayOf = (time) => cuba.format(time).slice(0, 10);
+
+/** yyyy-mm-dd -> the moment when it was noon. */
+export function noonOf(day) {
+  const time = Date.parse(`${day}T12:00:00Z`);
+  return time + (12 - Number(cuba.format(time).slice(11, 13))) * HOUR;
 }
 
 /** yyyy-mm-dd -> dd/mm/yyyy */
 export const prettyDate = (day) => day.split('-').reverse().join('/');
 
-export function clock(time) {
-  if (!time) return '—';
-  const d = new Date(time);
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-}
+export const clock = (time) => (time ? cuba.format(time).slice(11) : '—');
 
 export const decimal = (n, digits = 1) => Number(n).toFixed(digits).replace('.', ',');
 
