@@ -3,7 +3,7 @@
 const STORAGE_KEY = 'theme';
 
 /** Colours of the map. streets: main, medium, minor, coast. */
-const LIGHT = {
+export const LIGHT = {
   streets: ['#e9b872', '#d9cfae', '#d3d1c9', '#5b93b8'],
   halo: '#ffffffd9',
   streetName: '#4c4a43',

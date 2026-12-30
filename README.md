@@ -31,6 +31,16 @@ Sale una por cada vehículo, con las fechas en el título y en el nombre del arc
 
 Las direcciones se calculan en tu navegador con el mapa de la página. Son aproximadas: calle, entrecalles, municipio y provincia.
 
+## Informes
+
+Abre **Informe en PDF**, elige un día, una semana o un mes y, si quieres, un vehículo o un chofer. Lleva kilómetros, órdenes, combustible, una lista de cosas para revisar y, si lo marcas, el mapa.
+
+**Solo cuenta lo que esté cargado en la página:** para el informe de un mes, carga juntos los archivos de todo el mes. Guárdalos en una carpeta a medida que lleguen.
+
+- **Para revisar:** órdenes no entregadas o sin marcar, paradas fuera de la ruta y diferencias entre el odómetro al terminar un recorrido y al empezar el siguiente.
+- **Km por litro:** se calcula entre la primera y la última carga del período con odómetro anotado, sin contar los litros de la primera. Es exacto si el tanque quedó igual de lleno las dos veces. Hacen falta al menos dos cargas.
+- **Recorridos sin terminar:** cuentan hasta donde llegaron, y el informe dice cuántos son.
+
 ## App para los choferes
 
 **Descargar la app para choferes** baja la última versión de Comercio360 para Android (6 o posterior). Al abrir el archivo, el teléfono pide permiso para instalar desde el navegador.
@@ -63,10 +73,13 @@ HTML, CSS y JavaScript sin dependencias.
 | `js/main.js` | Une todas las partes |
 | `js/trips.js` | Lee los archivos y calcula kilómetros y paradas |
 | `js/state.js` | Guarda lo cargado, los filtros y une los archivos repetidos |
-| `js/map.js` | Dibuja el mapa |
+| `js/map.js`, `js/map-painter.js` | Mapa de la pantalla; cómo se dibuja, también en los informes |
 | `js/panel.js` | Panel lateral |
 | `js/addresses.js` | Escribe la dirección de un punto a partir de las calles |
 | `js/sheet.js`, `js/sheet-view.js` | Contenido de la hoja de ruta; cómo se imprime (`css/sheet.css`) |
+| `js/report.js`, `js/report-view.js` | Lo mismo para los informes (`css/report.css`) |
+| `js/report-form.js`, `js/periods.js` | Opciones del informe; días, semanas y meses |
+| `js/print.js` | Abre la ventana de imprimir (`css/print.css`) |
 | `js/download.js` | Botón de descarga de la app |
 | `js/replay.js` | Reproducción |
 | `js/geo.js`, `js/format.js`, `js/theme.js` | Distancias y coordenadas; fechas y números; colores |

@@ -64,7 +64,7 @@ function fromVersion1App(old) {
   };
 }
 
-const isDirectTrip = (orderId) => orderId.startsWith('viaje-');
+export const isDirectTrip = (orderId) => orderId.startsWith('viaje-');
 
 /**
  * Trip as the rest of the viewer uses it. `data` is the trip as it came in the file.
@@ -205,7 +205,8 @@ function findStops(data, points, plans, end) {
       lon,
       minutes,
       color: isOrder ? 'green' : freeColor(lat, lon, start),
-      unconfirmed: isOrder,
+      /** Order beside the vehicle, that the driver did not mark. */
+      unconfirmed: isOrder && planned.pedido,
       title,
       text: isOrder ? 'el chofer no la marcó' : '',
     });

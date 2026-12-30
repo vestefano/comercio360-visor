@@ -1,29 +1,22 @@
 // Prints the route sheet: the browser saves it as a PDF.
 
 import { clock, compact, duration, escapeHtml, joinParts, prettyDate } from './format.js';
+import { daysInName, fileNameOf, printDocument } from './print.js';
 
 const NO_DATA = '—';
 /** Words of the file format -> as they read in the sheet. */
 const STATUS = { entregado: 'Entregada', 'no entregado': 'No entregada' };
 
-/** Opens the print window with the sheets. The title of the page is the name suggested for the file. */
-export function printSheets(sheets, container) {
-  container.innerHTML = sheets.map(sheetHtml).join('');
-  const title = document.title;
-  document.title = fileName(sheets);
-  window.addEventListener('afterprint', () => (document.title = title), { once: true });
-  window.print();
+/** Opens the print window with the sheets. */
+export function printSheets(sheets) {
+  printDocument({ html: sheets.map(sheetHtml).join(''), name: sheetFileName(sheets) });
 }
 
 /** hoja-de-ruta-2026-01-14-a-2026-01-17-P123456 */
-export function fileName(sheets) {
+function sheetFileName(sheets) {
   const first = sheets.map((sheet) => sheet.firstDay).sort()[0];
   const last = sheets.map((sheet) => sheet.lastDay).sort().at(-1);
-  const vehicle = sheets.length === 1 ? sheets[0].vehicle : 'varios';
-  return joinParts(['hoja-de-ruta', first, last !== first && `a-${last}`, vehicle], '-')
-    .normalize('NFD')
-    .replace(/\p{Mn}/gu, '')
-    .replace(/[^A-Za-z0-9]+/g, '-');
+  return fileNameOf('hoja-de-ruta', daysInName(first, last), sheets.length === 1 ? sheets[0].vehicle : 'varios');
 }
 
 const datesOf = ({ firstDay, lastDay }) =>
@@ -36,11 +29,11 @@ const number = (n) => (n == null ? NO_DATA : compact(n));
 function sheetHtml(sheet) {
   const field = (label, value) => `<div><small>${label}</small><b>${orDash(value)}</b></div>`;
   const kmTotal = `${compact(sheet.km)}${sheet.usesGps ? '<small>incluye GPS</small>' : ''}`;
-  return `<table class="sheet">
+  return `<table class="sheet paper__table">
     <colgroup><col><col><col><col><col><col><col><col><col></colgroup>
     <thead>
       <tr><td class="sheet__head" colspan="9">
-        <header><h1>Hoja de ruta · ${datesOf(sheet)}</h1><b>Comercio 360</b></header>
+        <header class="paper__title"><h1>Hoja de ruta · ${datesOf(sheet)}</h1><b>Comercio 360</b></header>
         <div class="sheet__data">
           ${field(sheet.drivers.length > 1 ? 'Conductores' : 'Conductor', escapeHtml(sheet.drivers.join(', ')))}
           ${field('Licencia', escapeHtml(sheet.licenses.join(', ')))}
@@ -54,7 +47,7 @@ function sheetHtml(sheet) {
       <tr><th>Salida</th><th>Llegada</th><th>Salida</th><th>Llegada</th></tr>
     </thead>
     ${sheet.rows.map((row) => (row.trip ? gapHtml(row.gap) + tripHtml(row.trip, sheet) : looseRefuelHtml(row.refuel))).join('')}
-    <tbody class="sheet__total">
+    <tbody class="paper__total">
       <tr>
         <td colspan="5">Total · ${sheet.trips} ${sheet.trips === 1 ? 'recorrido' : 'recorridos'}</td>
         <td class="number">${duration(sheet.minutes)}</td><td colspan="2"></td><td class="number">${kmTotal}</td>
@@ -82,7 +75,7 @@ function tripHtml(trip, sheet) {
 function stopHtml(stop) {
   const isOrder = stop.kind === 'order';
   const name = isOrder ? joinParts([stop.platform, `orden ${stop.order}`]) : 'Otra parada';
-  const failed = stop.status === 'no entregado' ? ' class="sheet__failed"' : '';
+  const failed = stop.status === 'no entregado' ? ' class="paper__alert"' : '';
   return `<tr>
     <td class="number">${clock(stop.time)}</td>
     <td colspan="2">${escapeHtml(joinParts([name, stop.municipality]))}</td>

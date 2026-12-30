@@ -1,7 +1,7 @@
 // Contents of the route sheet of each vehicle. The app builds the same one in RouteSheet.kt.
 
 import { dayOf, noonOf } from './format.js';
-import { sameVehicle } from './state.js';
+import { sameName } from './state.js';
 
 const DELIVERED = 'entregado';
 const NOT_DELIVERED = 'no entregado';
@@ -13,14 +13,14 @@ const NOT_DELIVERED = 'no entregado';
 export function buildSheets(chosen, known, refuels, addresses) {
   const vehicles = [];
   for (const { data } of chosen) {
-    if (!vehicles.some((name) => sameVehicle(name, data.vehiculo))) vehicles.push(data.vehiculo);
+    if (!vehicles.some((name) => sameName(name, data.vehiculo))) vehicles.push(data.vehiculo);
   }
   return vehicles.map((vehicle) => {
-    const own = (trip) => sameVehicle(trip.data.vehiculo, vehicle);
+    const own = (trip) => sameName(trip.data.vehiculo, vehicle);
     const trips = chosen.filter(own).sort((a, b) => a.data.inicio - b.data.inicio);
     const allTrips = known.filter(own);
     const ownRefuels = refuels.filter(
-      (refuel) => sameVehicle(refuel.vehiculo, vehicle) && trips.includes(tripOf(refuel, allTrips)),
+      (refuel) => sameName(refuel.vehiculo, vehicle) && trips.includes(tripOf(refuel, allTrips)),
     );
     return buildSheet(vehicle, trips, ownRefuels, addresses);
   });
@@ -113,8 +113,8 @@ const refuelRow = (refuel) => ({
   note: refuel.nota,
 });
 
-/** What the odometer moved between two trips of the sheet, if it did not match. */
-function gapBetween(previous, trip) {
+/** What the odometer moved between two trips, if it did not match. */
+export function gapBetween(previous, trip) {
   const from = previous?.data.odometro_fin;
   const to = trip.data.odometro_inicio;
   return from == null || to == null || from === to ? null : { from, to, km: to - from };

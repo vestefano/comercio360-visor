@@ -1,13 +1,10 @@
-// The map: streets, tracks, planned routes and stops on a canvas, plus dragging and zooming.
+// The map on the screen: what is chosen, the replay, and dragging and zooming.
 
-import { boundsOf, toX, toY } from './geo.js';
-import { BALLS } from './theme.js';
+import { toX, toY } from './geo.js';
+import { fitView, MapPainter, toPixels } from './map-painter.js';
 
 const MIN_SCALE = 0.004; // pixels per metre
 const MAX_SCALE = 3;
-const HAVANA = [[-9000, -4500], [9000, 9000]];
-const FONT = 'system-ui';
-const FULL_CIRCLE = 2 * Math.PI;
 
 export class MapView {
   #canvas;
@@ -37,9 +34,9 @@ export class MapView {
     new ResizeObserver(() => (this.#fitted ? this.fit(this.#fitted) : this.redraw())).observe(canvas);
   }
 
-  /** streets: as returned by decodeStreets. */
+  /** streets: as returned by inDrawingOrder. */
   setStreets(streets) {
-    this.#streets = streets.toSorted((a, b) => b.level - a.level);
+    this.#streets = streets;
     this.#streetsLayer = null;
     this.redraw();
   }
@@ -62,14 +59,8 @@ export class MapView {
   /** Shows all these points, clear of the replay bar. Without points, the whole city. */
   fit(points) {
     this.#fitted = points;
-    const [minX, minY, maxX, maxY] = boundsOf(points.length ? points : HAVANA);
-    const inset = this.#scene().bottomInset;
-    const freeHeight = Math.max(120, this.#canvas.clientHeight - inset);
-    const scale = Math.min(
-      (this.#canvas.clientWidth * 0.85) / Math.max(300, maxX - minX),
-      (freeHeight * 0.82) / Math.max(300, maxY - minY),
-    );
-    this.#view = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 + inset / 2 / scale, scale };
+    const { clientWidth, clientHeight } = this.#canvas;
+    this.#view = fitView(points, clientWidth, clientHeight, this.#scene().bottomInset);
     this.redraw();
   }
 
@@ -103,7 +94,7 @@ export class MapView {
     const width = this.#canvas.clientWidth;
     const height = this.#canvas.clientHeight;
     const inset = this.#scene().bottomInset + 20;
-    const [px, py] = this.#toPixels(x, y);
+    const [px, py] = toPixels(this.#frame, x, y);
     if (px < width * 0.08 || px > width * 0.92 || py < height * 0.08 || py > height - inset) {
       this.#view.x = x;
       this.#view.y = y + inset / 2 / this.#view.scale;
@@ -112,16 +103,12 @@ export class MapView {
     this.redraw();
   }
 
-  #toPixels(x, y) {
-    const { scale } = this.#view;
-    return [
-      (x - this.#view.x) * scale + this.#canvas.clientWidth / 2,
-      (y - this.#view.y) * scale + this.#canvas.clientHeight / 2,
-    ];
+  get #frame() {
+    return { width: this.#canvas.clientWidth, height: this.#canvas.clientHeight, view: this.#view };
   }
 
   #placeToPixels({ lat, lon }) {
-    return this.#toPixels(toX(lon), toY(lat));
+    return toPixels(this.#frame, toX(lon), toY(lat));
   }
 
   // ---------------------------------------------------------------- drawing
@@ -141,22 +128,23 @@ export class MapView {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(this.#drawStreets(width, height, ratio), 0, 0);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.lineCap = ctx.lineJoin = 'round';
 
+    const painter = new MapPainter(ctx, this.#frame, this.#palette);
     const { trips, position } = this.#scene();
-    this.#drawPlans(trips);
-    this.#drawTracks(trips, position);
-    for (const trip of trips) trip.plans.forEach((plan) => this.#drawPendingStops(plan));
+    const plans = trips.flatMap((trip) => trip.plans);
+    plans.forEach((plan) => painter.plan(plan));
+    this.#drawTracks(painter, trips, position);
+    plans.forEach((plan) => painter.pendingStops(plan));
     for (const trip of trips) {
       for (const stop of trip.stops) {
         const ahead =
           position &&
           (trip.data.inicio > position.trip.data.inicio ||
             (trip === position.trip && stop.time > position.time));
-        this.#drawBall(stop, ahead ? 0.3 : 1);
+        painter.ball(stop, { radius: stop === this.#openStop ? 15 : 12, opacity: ahead ? 0.3 : 1 });
       }
     }
-    if (position) this.#drawVehicle(position);
+    if (position) painter.vehicle(position);
     this.#placePopup(trips);
   }
 
@@ -170,152 +158,19 @@ export class MapView {
     canvas.height = height * ratio;
     const ctx = canvas.getContext('2d');
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.lineCap = ctx.lineJoin = 'round';
-
-    const [left, top] = [x - width / 2 / scale, y - height / 2 / scale];
-    const [right, bottom] = [x + width / 2 / scale, y + height / 2 / scale];
-    const widths = [Math.max(2, 9 * scale), Math.max(1.3, 7 * scale), Math.max(0.7, 5 * scale), 1.6];
-    const named = [];
-    for (const street of this.#streets) {
-      const { level, bounds } = street;
-      if ((level === 2 && scale < 0.05) || (level === 1 && scale < 0.012)) continue;
-      if (bounds[0] > right || bounds[2] < left || bounds[1] > bottom || bounds[3] < top) continue;
-      ctx.strokeStyle = this.#palette.streets[level];
-      ctx.lineWidth = widths[level];
-      this.#trace(ctx, street.points);
-      ctx.stroke();
-      if (street.name && (scale > 0.35 || (level < 2 && scale > 0.12))) named.push(street);
-    }
-    this.#drawStreetNames(ctx, named, width, height);
+    new MapPainter(ctx, this.#frame, this.#palette).streets(this.#streets);
     this.#streetsLayer = { key, canvas };
     return canvas;
   }
 
-  #drawStreetNames(ctx, streets, width, height) {
-    ctx.font = `12px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = this.#palette.halo;
-    ctx.fillStyle = this.#palette.streetName;
-    const taken = [];
-    for (const { name, points } of streets) {
-      const [a, b] = points;
-      const middle = points.length > 2 ? points[points.length >> 1] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      const [x, y] = this.#toPixels(...middle);
-      const size = ctx.measureText(name).width;
-      const overlaps = taken.some((t) => Math.abs(t.x - x) < (t.size + size) / 2 + 8 && Math.abs(t.y - y) < 18);
-      if (x < 0 || y < 0 || x > width || y > height || overlaps) continue;
-      taken.push({ x, y, size });
-      ctx.strokeText(name, x, y);
-      ctx.fillText(name, x, y);
-    }
-  }
-
-  /** Path of a line, or only of its first `count` points. */
-  #trace(ctx, points, count = points.length) {
-    ctx.beginPath();
-    for (let i = 0; i < count; i++) {
-      const [x, y] = this.#toPixels(...points[i]);
-      if (i) ctx.lineTo(x, y);
-      else ctx.moveTo(x, y);
-    }
-  }
-
-  #drawPlans(trips) {
-    const ctx = this.#ctx;
-    ctx.setLineDash([9, 8]);
-    ctx.strokeStyle = this.#palette.plan;
-    ctx.lineWidth = 3.5;
-    for (const line of trips.flatMap((trip) => trip.plans.flatMap((plan) => plan.lines))) {
-      this.#trace(ctx, line);
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-  }
-
   /** During the replay the whole track is faint and the part already covered is solid. */
-  #drawTracks(trips, position) {
-    const ctx = this.#ctx;
-    ctx.strokeStyle = this.#palette.track;
-    ctx.lineWidth = 4;
+  #drawTracks(painter, trips, position) {
     const current = position ? trips.indexOf(position.trip) : trips.length;
     trips.forEach((trip, i) => {
-      if (i >= current) {
-        ctx.globalAlpha = 0.28;
-        this.#trace(ctx, trip.line);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-      if (i < current) {
-        this.#trace(ctx, trip.line);
-        ctx.stroke();
-      } else if (i === current) {
-        this.#trace(ctx, trip.line, position.index + 1);
-        ctx.lineTo(...this.#toPixels(position.x, position.y));
-        ctx.stroke();
-      }
+      if (i < current) painter.track(trip.line);
+      else painter.track(trip.line, { opacity: 0.28 });
+      if (i === current) painter.trackUntil(trip.line, position);
     });
-  }
-
-  /** Warehouse and planned stops the driver has not marked. */
-  #drawPendingStops(plan) {
-    const ctx = this.#ctx;
-    const palette = this.#palette;
-    ctx.textAlign = 'center';
-    const [wx, wy] = this.#placeToPixels(plan.almacen);
-    ctx.fillStyle = palette.warehouse;
-    ctx.beginPath();
-    ctx.roundRect(wx - 11, wy - 11, 22, 22, 5);
-    ctx.fill();
-    ctx.fillStyle = palette.border;
-    ctx.font = `bold 13px ${FONT}`;
-    ctx.fillText('A', wx, wy + 4.5);
-
-    ctx.font = `bold 11px ${FONT}`;
-    ctx.lineWidth = 2;
-    for (const stop of plan.paradas.filter((s) => !s.entrega)) {
-      const [x, y] = this.#placeToPixels(stop);
-      ctx.beginPath();
-      ctx.arc(x, y, 10, 0, FULL_CIRCLE);
-      ctx.fillStyle = palette.pendingFill;
-      ctx.fill();
-      ctx.strokeStyle = ctx.fillStyle = palette.pending;
-      ctx.stroke();
-      ctx.fillText(stop.n, x, y + 4);
-    }
-  }
-
-  #drawBall(stop, opacity) {
-    const ctx = this.#ctx;
-    const [x, y] = this.#placeToPixels(stop);
-    const radius = stop === this.#openStop ? 15 : 12;
-    const [light, body, shade, text] = BALLS[stop.color];
-    const fill = ctx.createRadialGradient(x - radius * 0.35, y - radius * 0.42, radius * 0.08, x, y, radius);
-    fill.addColorStop(0, light);
-    fill.addColorStop(0.52, body);
-    fill.addColorStop(1, shade);
-    ctx.globalAlpha = opacity;
-    this.#disc(x, y + 1.5, radius + 1, '#0004');
-    this.#disc(x, y, radius, fill);
-    ctx.font = `bold ${radius}px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = text;
-    ctx.fillText(stop.label, x, y + radius * 0.36);
-    ctx.globalAlpha = 1;
-  }
-
-  #drawVehicle(position) {
-    const [x, y] = this.#toPixels(position.x, position.y);
-    this.#disc(x, y, 17, '#e8710a44');
-    this.#disc(x, y, 9, '#fff');
-    this.#disc(x, y, 6.5, '#e8710a');
-  }
-
-  #disc(x, y, radius, fill) {
-    this.#ctx.beginPath();
-    this.#ctx.arc(x, y, radius, 0, FULL_CIRCLE);
-    this.#ctx.fillStyle = fill;
-    this.#ctx.fill();
   }
 
   #placePopup(trips) {

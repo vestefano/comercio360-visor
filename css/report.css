@@ -1,0 +1,58 @@
+/* Report. Its tables and title are in print.css */
+@media print {
+  .report h2 {
+    margin: 16px 0 5px;
+    font-size: 12pt;
+    color: #0b5a46;
+    break-after: avoid;
+  }
+
+  .report__scope {
+    margin: 7px 0 0;
+  }
+
+  .report__figures {
+    display: flex;
+    gap: 34px;
+    margin-top: 12px;
+  }
+
+  .report__figures b {
+    display: block;
+    font-size: 16pt;
+  }
+
+  .report__note {
+    margin: 5px 0 0;
+    font-size: 8.5pt;
+    color: #59635e;
+  }
+
+  .report td {
+    vertical-align: top;
+  }
+
+  .report__map {
+    break-before: page;
+    break-inside: avoid;
+  }
+
+  .report__map h2 {
+    margin-top: 0;
+  }
+
+  .report__map canvas {
+    display: block;
+    width: calc(100% - 2px);
+    margin: 0 1px;
+    border: 1px solid #9aa5a0;
+  }
+
+  .report__map i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin: 0 5px 0 10px;
+    border-radius: 50%;
+  }
+}

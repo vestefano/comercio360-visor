@@ -11,7 +11,9 @@
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/print.css">
   <link rel="stylesheet" href="css/sheet.css">
+  <link rel="stylesheet" href="css/report.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -35,6 +37,24 @@
       <label><input type="checkbox" id="mark-all">Marcar todos</label>
       <button id="make-sheet" type="button">Hoja de ruta</button>
     </div>
+    <details id="report" class="report-form" hidden>
+      <summary>Informe en PDF</summary>
+      <div class="filters">
+        <label>Tipo<select id="report-kind">
+          <option value="day">Por día</option>
+          <option value="week">Por semana</option>
+          <option value="month">Por mes</option>
+        </select></label>
+        <label>Período<select id="report-period"></select></label>
+        <label>Vehículo<select id="report-vehicle"></select></label>
+        <label>Chofer<select id="report-driver"></select></label>
+      </div>
+      <div class="sheet-bar">
+        <label><input type="checkbox" id="report-map" checked>Incluir el mapa</label>
+        <button id="make-report" type="button">Crear informe</button>
+      </div>
+      <p id="report-empty" class="error" role="alert"></p>
+    </details>
     <div id="info">
       <p><small>Elige los archivos que te enviaron los choferes, o arrástralos aquí. Se leen en este dispositivo y no se envían a ningún sitio.</small></p>
     </div>
@@ -76,6 +96,6 @@
     </section>
   </main>
 
-  <div id="sheet"></div>
+  <div id="print"></div>
 </body>
 </html>

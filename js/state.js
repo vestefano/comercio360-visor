@@ -10,11 +10,12 @@ export const state = {
   filter: { day: '', vehicle: '' },
 };
 
-export const sameVehicle = (a, b) => a.toLowerCase() === b.toLowerCase();
+/** Vehicles and drivers are written by hand. */
+export const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 const matches = (day, vehicle) =>
   (!state.filter.day || day === state.filter.day) &&
-  (!state.filter.vehicle || sameVehicle(vehicle, state.filter.vehicle));
+  (!state.filter.vehicle || sameName(vehicle, state.filter.vehicle));
 
 export const visibleTrips = () => state.trips.filter((t) => matches(t.data.fecha, t.data.vehiculo));
 /** Those that can be in a route sheet: the ones that were finished. */
@@ -50,7 +51,7 @@ export function knownDays() {
 export function knownVehicles() {
   const vehicles = [];
   for (const name of [...state.trips.map((t) => t.data.vehiculo), ...state.refuels.map((r) => r.vehiculo)]) {
-    if (!vehicles.some((other) => sameVehicle(other, name))) vehicles.push(name);
+    if (!vehicles.some((other) => sameName(other, name))) vehicles.push(name);
   }
   return vehicles.sort();
 }

@@ -5,8 +5,10 @@ import { setUpDownload } from './download.js';
 import { prettyDate } from './format.js';
 import { toX, toY } from './geo.js';
 import { MapView } from './map.js';
+import { inDrawingOrder } from './map-painter.js';
 import { detailsHtml, optionsHtml, popupHtml, tripListHtml } from './panel.js';
 import { Replay } from './replay.js';
+import { ReportForm } from './report-form.js';
 import { buildSheets } from './sheet.js';
 import { printSheets } from './sheet-view.js';
 import { addRefuel, addTrip, chosenTrips, finishedTrips, knownDays, knownVehicles, markedTrips, state, visibleTrips } from './state.js';
@@ -65,6 +67,12 @@ function refresh() {
   fitAll();
 }
 
+const reportForm = new ReportForm({
+  addresses: () => addresses,
+  streets: () => drawnStreets,
+  onError: () => (byId('error').textContent = 'No se pudo preparar el informe. Recarga la página.'),
+});
+
 function showSheetBar() {
   const marked = markedTrips().length;
   byId('sheet-bar').hidden = !finishedTrips().length;
@@ -110,6 +118,7 @@ function updateFilters(day) {
   byId('date').value = state.filter.day;
   byId('vehicle').value = state.filter.vehicle;
   byId('filters').hidden = !days.length;
+  reportForm.update();
 }
 
 const tripByKey = (key) => state.trips.find((trip) => String(trip.key) === key) ?? null;
@@ -156,7 +165,7 @@ byId('mark-all').addEventListener('change', (e) => {
 
 byId('make-sheet').addEventListener('click', async () => {
   try {
-    printSheets(buildSheets(markedTrips(), state.trips, state.refuels, await addresses), byId('sheet'));
+    printSheets(buildSheets(markedTrips(), state.trips, state.refuels, await addresses));
   } catch {
     byId('error').textContent = 'No se pudo preparar la hoja de ruta. Recarga la página.';
   }
@@ -185,9 +194,10 @@ const loadData = (name) =>
   fetch(`data/${name}.json`).then((response) => (response.ok ? response.json() : Promise.reject(new Error(response.statusText))));
 
 const streets = loadData('streets').then(decodeStreets);
+const drawnStreets = streets.then(inDrawingOrder);
 const addresses = Promise.all([streets, loadData('districts')]).then((data) => new Addresses(...data));
-streets
-  .then((decoded) => map.setStreets(decoded))
+drawnStreets
+  .then((sorted) => map.setStreets(sorted))
   .catch(() => {
     byId('error').textContent = 'No se pudieron cargar las calles del mapa. Recarga la página.';
   });

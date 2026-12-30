@@ -88,6 +88,23 @@ select {
   gap: 6px;
 }
 
+/* Report options */
+.report-form {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.report-form .filters {
+  grid-template-columns: 1fr 1.35fr;
+}
+
+.report-form summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .trip-row input,
 .sheet-bar input {
   flex: none;
