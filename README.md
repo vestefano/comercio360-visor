@@ -21,6 +21,12 @@ Si cargas dos veces el mismo recorrido, queda la copia más completa. Al recarga
 
 Sin marcar, cuenta como parada estar 5 minutos o más en el mismo sitio.
 
+## App para los choferes
+
+**Descargar la app para choferes** baja la última versión de Comercio360 para Android (6 o posterior). Al abrir el archivo, el teléfono pide permiso para instalar desde el navegador.
+
+La app mira en esta página si hay una versión más nueva y avisa en su pantalla principal. La actualización se instala encima y conserva los recorridos.
+
 ## Privacidad
 
 Los archivos se leen en tu navegador. No se envían a ningún sitio ni quedan guardados, y la página solo puede conectarse con su propia dirección.
@@ -49,10 +55,12 @@ HTML, CSS y JavaScript sin dependencias.
 | `js/state.js` | Guarda lo cargado, los filtros y une los archivos repetidos |
 | `js/map.js` | Dibuja el mapa |
 | `js/panel.js` | Panel lateral |
+| `js/download.js` | Botón de descarga de la app |
 | `js/replay.js` | Reproducción |
 | `js/geo.js`, `js/format.js`, `js/theme.js` | Distancias y coordenadas; fechas y números; colores |
 | `favicon.svg` | Logo: el de la app, con un botón de reproducir |
 | `data/streets.json` | Calles de La Habana, ya preparadas |
+| `app/` | Última versión de la app y sus datos (`version.json`). Solo está en el repositorio público |
 
 [FORMATO.md](FORMATO.md) describe los archivos campo por campo. Con él puedes hacer tu propia app, planificador o visor compatible.
 

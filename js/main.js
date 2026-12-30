@@ -1,5 +1,6 @@
 // Entry point: connects the page with the map, the replay and the loaded trips.
 
+import { setUpDownload } from './download.js';
 import { prettyDate } from './format.js';
 import { toX, toY } from './geo.js';
 import { MapView } from './map.js';
@@ -144,6 +145,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 setUpTheme(byId('theme'), (palette) => map.setPalette(palette));
+setUpDownload(byId('app-download'), byId('app-version'));
 fitAll();
 
 fetch('data/streets.json')
