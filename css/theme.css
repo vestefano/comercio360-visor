@@ -1,0 +1,31 @@
+/* Colours. The map itself is painted with the palettes in js/theme.js */
+:root {
+  color-scheme: light;
+  --bg: #fff;
+  --text: #1b1f1d;
+  --muted: #59635e;
+  --border: #d5dbd8;
+  --highlight: #eef4f1;
+  --brand: #0b5a46;
+  --on-brand: #fff;
+  --error: #b3261e;
+  --focus: #f2a900;
+  --map-bg: #f4f3ee;
+  --overlay: #fffffff2;
+  --track: #e8710a;
+  --plan: #3b82d6;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg: #161a19;
+  --text: #e6ebe8;
+  --muted: #a3aea8;
+  --border: #343c39;
+  --highlight: #22302b;
+  --brand: #3fa886;
+  --on-brand: #08130f;
+  --error: #ff8a80;
+  --map-bg: #1a1e1d;
+  --overlay: #1d2321f2;
+}

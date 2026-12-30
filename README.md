@@ -1,7 +1,61 @@
 # Visor de recorridos Comercio360
 
-Página: <https://vestefano.github.io/comercio360-visor/>
+Muestra en un mapa de La Habana los recorridos de reparto que graba la app Comercio360: por dónde fue cada vehículo, qué órdenes entregó, dónde se detuvo y cuánto combustible cargó.
 
-Los archivos se leen en el navegador y no se envían a ningún sitio. No subas aquí recorridos, rutas ni facturas: este repositorio es público.
+**Abrir el visor: <https://vestefano.github.io/comercio360-visor/>**
 
-Mapa: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
+## Cómo se usa
+
+1. Toca **Cargar archivos** y elige los que enviaron los choferes, o arrástralos a la página. Pueden ser varios a la vez.
+2. Filtra por fecha y vehículo. Con **Todas** se ven juntos todos los días cargados.
+3. Toca un recorrido para ver solo ese, con sus kilómetros, odómetro y paradas.
+4. Usa los controles de abajo para reproducirlo. La barra espaciadora también lo inicia y lo pausa.
+
+Si cargas dos veces el mismo recorrido, queda la copia más completa. Al recargar la página se borra todo.
+
+| Marca | Significa |
+|---|---|
+| Verde | Una orden. `✕`: no se entregó. `?`: el vehículo paró junto a ella y el chofer no la marcó |
+| Amarillo | Otra parada |
+| Rojo | Parada a más de 150 m de la ruta planificada |
+
+Sin marcar, cuenta como parada estar 5 minutos o más en el mismo sitio.
+
+## Privacidad
+
+Los archivos se leen en tu navegador. No se envían a ningún sitio ni quedan guardados, y la página solo puede conectarse con su propia dirección.
+
+**Este repositorio es público.** No subas recorridos, rutas ni facturas, tampoco en un *issue*. Para probar o informar de un error, usa el ejemplo inventado de [FORMATO.md](FORMATO.md).
+
+## Usarlo en tu computadora
+
+No hay nada que instalar ni compilar, pero no funciona con doble clic en `index.html`: el navegador exige que la página venga de un servidor. Desde la carpeta que contiene `index.html`:
+
+```sh
+python3 -m http.server
+```
+
+Abre <http://localhost:8000>. Para detenerlo, pulsa Ctrl+C.
+
+## Cómo está hecho
+
+HTML, CSS y JavaScript sin dependencias.
+
+| Archivo | Qué hace |
+|---|---|
+| `index.html`, `css/` | Página y estilos, con colores claros y oscuros |
+| `js/main.js` | Une todas las partes |
+| `js/trips.js` | Lee los archivos y calcula kilómetros y paradas |
+| `js/state.js` | Guarda lo cargado, los filtros y une los archivos repetidos |
+| `js/map.js` | Dibuja el mapa |
+| `js/panel.js` | Panel lateral |
+| `js/replay.js` | Reproducción |
+| `js/geo.js`, `js/format.js`, `js/theme.js` | Distancias y coordenadas; fechas y números; colores |
+| `favicon.svg` | Logo: el de la app, con un botón de reproducir |
+| `data/streets.json` | Calles de La Habana, ya preparadas |
+
+[FORMATO.md](FORMATO.md) describe los archivos campo por campo. Con él puedes hacer tu propia app, planificador o visor compatible.
+
+## Mapa
+
+Datos de las calles © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), con licencia ODbL.
